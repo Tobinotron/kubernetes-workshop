@@ -1,0 +1,41 @@
+# Lab 3: bounded CPU load. A Job, so it stops by itself after DURATION seconds.
+#
+#   kubectl -n "$NS" apply -f k8s/lab3/loadgen.yaml     # start
+#   kubectl -n "$NS" logs -f job/loadgen                # watch
+#   kubectl -n "$NS" delete job loadgen                 # stop early / before re-running
+#
+# It is a separate workload with its own label, so the HPA does not count it.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: loadgen
+  labels:
+    app: loadgen
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 600 # hard stop, whatever happens
+  template:
+    metadata:
+      labels:
+        app: loadgen
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: loadgen
+          image: campus-feedback:v1
+          imagePullPolicy: IfNotPresent
+          command: ["python", "loadgen.py"]
+          env:
+            - name: RATE # requests per second
+              value: "5"
+            - name: WORK_MS # CPU milliseconds per request
+              value: "30"
+            - name: DURATION # seconds
+              value: "240"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi

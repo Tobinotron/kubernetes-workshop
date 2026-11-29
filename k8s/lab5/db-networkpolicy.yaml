@@ -1,0 +1,32 @@
+# Lab 5: only the API may talk to the database.
+#
+#   kubectl -n "$NS" apply -f k8s/lab5/db-networkpolicy.yaml
+#
+# Without any NetworkPolicy, every Pod in the cluster can reach every other Pod, in any
+# namespace. As soon as a policy SELECTS a Pod for ingress, only the traffic the policy
+# allows can reach that Pod; everything else is dropped (the sender sees a timeout).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: db-allow-api
+  labels:
+    app: postgres
+spec:
+  # Which Pods this policy protects: the database (label app=postgres).
+  podSelector:
+    matchLabels:
+      app: postgres
+  # Only incoming traffic is restricted. Outgoing traffic and DNS stay as they are.
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        # Who may connect: Pods labelled app=api in THIS namespace. The label must match
+        # the API's Pod label exactly (k8s/lab*/api.yaml, template.metadata.labels).
+        # If nothing matches, nothing gets in, not even the API.
+        - podSelector:
+            matchLabels:
+              app: api
+      # On which port: PostgreSQL's.
+      ports:
+        - protocol: TCP
+          port: 5432

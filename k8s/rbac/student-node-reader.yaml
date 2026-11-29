@@ -1,0 +1,36 @@
+# Read-only access to nodes, for every pair. Nodes are cluster-wide, so this is a
+# ClusterRole; scripts/make-team-access.sh binds it to each pair's ServiceAccount with
+# a ClusterRoleBinding "student-node-reader-<namespace>".
+#
+# Needed for: comparing Pod requests with node capacity (Lab 3 discussion, and
+# troubleshooting): kubectl get nodes, describe nodes, top nodes.
+# Node objects show capacity and conditions, nothing about other teams' workloads.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: student-node-reader
+  labels:
+    app.kubernetes.io/part-of: kubernetes-workshop
+rules:
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["metrics.k8s.io"]
+    resources: ["nodes"]
+    verbs: ["get", "list"]
+---
+# Node heartbeats ("leases"), which kubectl describe node reads. Bound per pair with a
+# RoleBinding "student-<namespace>" INSIDE the kube-node-lease namespace only, so it
+# grants nothing anywhere else. Without it, describe node prints a "forbidden" line.
+# (describe node's "Allocated resources" section stays empty for students: it would
+# need listing every team's Pods. The instructor shows it on the projector.)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: student-node-lease-reader
+  labels:
+    app.kubernetes.io/part-of: kubernetes-workshop
+rules:
+  - apiGroups: ["coordination.k8s.io"]
+    resources: ["leases"]
+    verbs: ["get", "list", "watch"]

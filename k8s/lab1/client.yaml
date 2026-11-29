@@ -1,0 +1,41 @@
+# In-cluster client: sends a request to the Service "api" every 0.5 s, each on a
+# new TCP connection, and logs which version and Pod answered.
+#
+#   kubectl -n "$NS" apply -f k8s/lab1/client.yaml
+#   kubectl -n "$NS" logs -f deploy/client
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: client
+  labels:
+    app: client
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: client
+  template:
+    metadata:
+      labels:
+        app: client
+    spec:
+      containers:
+        - name: client
+          image: campus-feedback:v1 # same image, different program
+          imagePullPolicy: IfNotPresent
+          command: ["python", "client.py"]
+          env:
+            - name: TARGET_URL
+              value: http://api/api/info # Service DNS name, not a Pod IP
+            - name: INTERVAL
+              value: "0.5"
+            - name: SUMMARY_EVERY
+              value: "10"
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi

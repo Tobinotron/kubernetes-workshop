@@ -1,0 +1,11 @@
+# Lab 4: non-secret configuration for the API.
+#
+#   kubectl -n "$NS" apply -f k8s/lab4/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  labels:
+    app: api
+data:
+  BANNER: "Welcome to Campus Feedback" # TODO (Lab 4, step 2): change this text

@@ -1,0 +1,42 @@
+# In team namespaces (label kubernetes-workshop/team=true, set by
+# scripts/make-team-access.sh), only plain in-cluster Services are allowed:
+#   - no type LoadBalancer: on GKE that creates a public IP and a billed load balancer
+#     exposing the team's API (which has no login) to the internet
+#   - no type NodePort: would expose it on every node
+#   - no spec.externalIPs: lets a Service capture traffic for an IP from every Pod in
+#     the cluster, including other teams' (CVE-2020-8554)
+# The labs only ever need ClusterIP (k8s/lab*/api.yaml, the headless postgres Service).
+# Cluster-wide objects; applied by scripts/make-team-access.sh.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: team-services-clusterip-only
+  labels:
+    app.kubernetes.io/part-of: kubernetes-workshop
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["services"]
+  validations:
+    - expression: "!has(object.spec.type) || object.spec.type == 'ClusterIP'"
+      message: "Team namespaces allow only Services of type ClusterIP (no LoadBalancer, NodePort or ExternalName)."
+    - expression: "!has(object.spec.externalIPs) || size(object.spec.externalIPs) == 0"
+      message: "Team namespaces don't allow spec.externalIPs on Services."
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: team-services-clusterip-only
+  labels:
+    app.kubernetes.io/part-of: kubernetes-workshop
+spec:
+  policyName: team-services-clusterip-only
+  validationActions: ["Deny"]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes-workshop/team: "true"

@@ -1,0 +1,77 @@
+# PostgreSQL for one team namespace. PRE-DEPLOYED by the instructor before class.
+# Students inspect and perturb it (Lab 4); they do not administer PostgreSQL.
+#
+#   ./scripts/deploy-db.sh "$NS"
+#
+# The Secret "db-credentials" is NOT in this file: deploy-db.sh creates it with a random
+# password per namespace, so no team can log in to another team's database.
+---
+# Headless Service: gives the StatefulSet Pod a stable DNS name (postgres-0.postgres)
+# and lets the API reach the database at "postgres".
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  labels:
+    app: postgres
+spec:
+  clusterIP: None
+  selector:
+    app: postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  labels:
+    app: postgres
+spec:
+  serviceName: postgres
+  replicas: 1 # single instance: no high availability, by design
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:17.2
+          ports:
+            - name: postgres
+              containerPort: 5432
+          envFrom:
+            - secretRef:
+                name: db-credentials
+          env:
+            # Subdirectory, because a fresh cloud disk contains lost+found.
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+  # Creates the PersistentVolumeClaim "data-postgres-0". Deleting the Pod keeps it.
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi

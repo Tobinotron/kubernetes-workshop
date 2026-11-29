@@ -1,0 +1,127 @@
+# Lab 2: the same API Deployment, now with probes and an explicit rolling-update
+# strategy. Apply it over the Lab 1 version:
+#
+#   kubectl -n "$NS" apply -f k8s/lab2/api.yaml
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  labels:
+    app: api
+  annotations:
+    # Shown in "kubectl rollout history". Update it together with the image.
+    kubernetes.io/change-cause: "v1 with probes"
+spec:
+  replicas: 2
+  # A rollout that makes no progress for 120 s is reported as failed
+  # (ProgressDeadlineExceeded). The default is 600 s, too long for class.
+  # Kubernetes REPORTS the failure; it does NOT roll back automatically.
+  progressDeadlineSeconds: 120
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1 # at most 1 extra Pod during a rollout (needs spare capacity)
+      maxUnavailable: 0 # never drop below 2 ready Pods
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: api
+          image: campus-feedback:v1 # TODO (Lab 2): v2 rollout, then v3
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_UID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.uid
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: DB_HOST
+              value: postgres
+            - name: DB_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: db-credentials
+                  key: POSTGRES_DB
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: db-credentials
+                  key: POSTGRES_USER
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-credentials
+                  key: POSTGRES_PASSWORD
+            # Simulates a slow start (cache warm-up, migrations, ...).
+            - name: STARTUP_DELAY_SECONDS
+              value: "10"
+          # STARTUP: "has the process finished starting?" Until it succeeds, readiness
+          # and liveness are not checked, so a slow start is not killed by liveness.
+          # Budget: 30 failures x 2 s = up to 60 s to start.
+          startupProbe:
+            httpGet:
+              path: /healthz/startup
+              port: http
+            periodSeconds: 2
+            failureThreshold: 30
+          # READINESS: "should this Pod get traffic now?" Failing removes the Pod from
+          # the Service endpoints. The container is NOT restarted.
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: http
+            periodSeconds: 2
+            failureThreshold: 2
+          # LIVENESS: "is the process stuck?" Failing restarts the container
+          # (same Pod, same UID, restart count + 1). Independent of the database.
+          livenessProbe:
+            httpGet:
+              path: /healthz/live
+              port: http
+            periodSeconds: 5
+            failureThreshold: 3
+          lifecycle:
+            # Keep serving for 5 s after termination starts, while the Pod is being
+            # removed from the endpoints everywhere. Reduces errors during rollouts.
+            preStop:
+              exec:
+                command: ["sleep", "5"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  labels:
+    app: api
+spec:
+  type: ClusterIP
+  selector:
+    app: api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

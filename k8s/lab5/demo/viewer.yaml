@@ -1,0 +1,32 @@
+# Lab 5 instructor demo, part 1: an identity that may list Pods but not read Secrets.
+# Apply in the INSTRUCTOR namespace only (admin access):
+#
+#   kubectl -n <instructor-ns> apply -f k8s/lab5/demo/viewer.yaml
+#   kubectl auth can-i list pods  -n <instructor-ns> --as=system:serviceaccount:<instructor-ns>:viewer
+#   kubectl auth can-i get secrets -n <instructor-ns> --as=system:serviceaccount:<instructor-ns>:viewer
+#   kubectl get secrets -n <instructor-ns> --as=system:serviceaccount:<instructor-ns>:viewer
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: viewer
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: viewer
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: viewer
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: viewer
+subjects:
+  - kind: ServiceAccount
+    name: viewer

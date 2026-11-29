@@ -1,0 +1,75 @@
+# What every pair may do in ITS OWN namespace, for the whole workshop (Labs 1-5 and
+# the incident challenge). Applied into each team namespace by
+# scripts/make-team-access.sh and bound to the ServiceAccount "student".
+#
+# Read it in Lab 5:  kubectl -n "$NS" describe role student
+#
+# Deliberately missing: creating Pods directly, writing Secrets, deleting or changing
+# the database volume (PVC) or the StatefulSet, and anything in other namespaces.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: student
+  labels:
+    app.kubernetes.io/part-of: kubernetes-workshop
+rules:
+  # Look at Pods, delete one to watch it being replaced (Lab 1, Lab 4 database).
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch", "delete"]
+  # kubectl exec (Labs 2-5) and port-forward (Lab 1 browser demo).
+  - apiGroups: [""]
+    resources: ["pods/exec", "pods/portforward"]
+    verbs: ["create", "get"]
+  # kubectl logs, also --previous (all labs, incident challenge).
+  - apiGroups: [""]
+    resources: ["pods/log"]
+    verbs: ["get"]
+  # Services (Lab 1) and the banner ConfigMap (Lab 4): apply, diff, repair.
+  - apiGroups: [""]
+    resources: ["services", "configmaps"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  # Read and decode the database Secret (Lab 4). Read only.
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "list", "watch"]
+  # The database volume (Lab 4). Read only: deleting it would lose the team's data.
+  - apiGroups: [""]
+    resources: ["persistentvolumeclaims"]
+    verbs: ["get", "list", "watch"]
+  # kubectl describe and get events (all labs).
+  - apiGroups: ["", "events.k8s.io"]
+    resources: ["events"]
+    verbs: ["get", "list", "watch"]
+  # The API and client Deployments: apply, diff, rollout restart/undo (all labs).
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  # ReplicaSets (Labs 1-2) and the database StatefulSet (Lab 4). Read only.
+  - apiGroups: ["apps"]
+    resources: ["replicasets", "statefulsets"]
+    verbs: ["get", "list", "watch"]
+  # Which Pods are behind a Service (Labs 1-2).
+  - apiGroups: ["discovery.k8s.io"]
+    resources: ["endpointslices"]
+    verbs: ["get", "list", "watch"]
+  # The autoscaler (Lab 3).
+  - apiGroups: ["autoscaling"]
+    resources: ["horizontalpodautoscalers"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  # The load generator Job (Lab 3).
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  # The database network rule (Lab 5, and troubleshooting).
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["networkpolicies"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  # kubectl top pods (Lab 3).
+  - apiGroups: ["metrics.k8s.io"]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+  # Read your own permissions as objects (Lab 5).
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["roles", "rolebindings"]
+    verbs: ["get", "list", "watch"]
