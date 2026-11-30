@@ -13,6 +13,7 @@ the labs for them.
 
 | Path | What it is |
 |---|---|
+| `labs/lab0-setup.md` | Workshop setup: Cloud Shell or own laptop, repo clone, access file, troubleshooting |
 | `labs/lab1-*.md` … `labs/lab5-*.md` | The lab handouts. **The source of truth for what the learner does.** |
 | `labs/cheat-sheet.md` | General commands and concepts |
 | `k8s/labN/` | Manifests each lab applies; learners edit some of them on purpose |
@@ -25,7 +26,8 @@ the labs for them.
 
 - **Workshop:** the learner uses an access file (`export KUBECONFIG=~/team-XX.kubeconfig`) with
   permissions limited to their team's namespace. `Forbidden` for cluster-wide commands is expected,
-  not a bug.
+  not a bug. They work in Google Cloud Shell (recommended) or on their own laptop (Git Bash on
+  Windows); `labs/lab0-setup.md` covers both. For login problems, start with `kubectl auth whoami`.
 - **On their own:** a local kind cluster from `./scripts/kind-up.sh` (cluster `campus`, namespace
   `team-01`, database pre-deployed), admin access, no access file. Lab 5 needs a second namespace,
   `team-02`; the Lab 5 handout's first **On your own** box sets it up.

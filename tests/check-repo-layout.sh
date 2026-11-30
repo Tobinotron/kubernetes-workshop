@@ -71,6 +71,9 @@ expect_yes    "cheat sheet in labs/"       test -s labs/cheat-sheet.md
 expect_yes    "AGENTS.md"                  test -s AGENTS.md
 expect_yes    "CLAUDE.md imports it"       grep -qx '@AGENTS.md' CLAUDE.md
 expect_yes    "five handouts"              test ${#HANDOUTS[@]} -eq 5
+expect_yes    "workshop setup page"        test -s labs/lab0-setup.md
+expect_yes    "Lab 1 links the setup"      grep -q '](lab0-setup.md)' labs/lab1-deploy-and-reconcile.md
+expect_yes    "README links the setup"     grep -q '](labs/lab0-setup.md)' README.md
 
 section "links"
 expect_yes    "public links resolve"       broken_links "${PUBLIC_MD[@]}"
@@ -84,7 +87,7 @@ fi
 
 section "handouts work for both ways of learning"
 expect_no     "no repo-path placeholder"   grep -l '<path-to-the-workshop-repo>' "${HANDOUTS[@]}"
-expect_no     "no # in handout commands"   has_code_comments "${HANDOUTS[@]}"
+expect_no     "no # in handout commands"   has_code_comments "${HANDOUTS[@]}" labs/lab0-setup.md
 for f in "${HANDOUTS[@]}"; do
   expect_yes  "self-study: ${f#labs/}"     grep -q 'On your own' "$f"
 done

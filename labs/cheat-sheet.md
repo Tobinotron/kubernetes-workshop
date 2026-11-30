@@ -7,7 +7,7 @@ For how a command is used in context, see the labs ([Lab 1](lab1-deploy-and-reco
 
 | You work… | In every terminal |
 |---|---|
-| in the workshop (access file from your instructor) | `export KUBECONFIG=~/team-XX.kubeconfig` and `export NS=team-XX` |
+| in the workshop (access file from your instructor, see [Setup](lab0-setup.md)) | `export KUBECONFIG=~/team-XX.kubeconfig` and `export NS=team-XX` |
 | on your own kind cluster (see the [README](../README.md)) | `export NS=team-01` |
 
 Some commands below need **admin access**. They work on your own kind cluster, but in the workshop

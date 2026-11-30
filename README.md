@@ -9,10 +9,21 @@ Written for a 5-hour workshop at the University of Salzburg, and usable on your 
 ## Two ways to use this repo
 
 - **In the workshop:** your instructor gives you the link to this repo and an access file for your
-  team's namespace. Start with [Lab 1](labs/lab1-deploy-and-reconcile.md); it explains the setup.
+  team's namespace. Start with [Setup](labs/lab0-setup.md), then [Lab 1](labs/lab1-deploy-and-reconcile.md).
 - **On your own:** run a small Kubernetes cluster on your own computer with
   [kind](https://kind.sigs.k8s.io/), set up as below, then follow the same labs. Where a lab says
   "your instructor shows", it has an **On your own** box with the commands.
+
+## Workshop: setup
+
+In the workshop, the cluster runs in Google Cloud and you reach it with an access file from your
+instructor. The recommended terminal is **Google Cloud Shell**: a Linux terminal in your browser,
+free with a Google account, with `kubectl` and `git` already installed. Everyone gets the same
+environment, so there's nothing to install and no problems specific to Windows, macOS or Linux
+(shells, PATH, tool versions). If Cloud Shell doesn't work for you, your own laptop with `kubectl`
+works too.
+
+**[Setup](labs/lab0-setup.md)** has both ways step by step. Check your way **before** the workshop.
 
 ## Learning on your own: setup
 
@@ -48,6 +59,7 @@ Do them in order; each one starts where the previous one ended.
 
 | Lab | Topic | Time |
 |---|---|---|
+| [Setup](labs/lab0-setup.md) | Workshop only: terminal, repository and access file | 15 min |
 | [Lab 1](labs/lab1-deploy-and-reconcile.md) | Deploy and observe reconciliation: Deployments, Services, labels | 30 min |
 | [Lab 2](labs/lab2-probes-and-rollouts.md) | Probes and rolling updates, recovering from a bad release | 35 min |
 | [Lab 3](labs/lab3-resources-and-autoscaling.md) | Resources and horizontal autoscaling | 35 min |
@@ -104,7 +116,7 @@ Pod `0/1 Running`?".
 
 | Path | Contents |
 |---|---|
-| `labs/` | The five lab handouts and the cheat sheet |
+| `labs/` | The workshop setup, the five lab handouts and the cheat sheet |
 | `k8s/lab1/` … `k8s/lab5/` | The manifests each lab applies and edits |
 | `k8s/db/` | PostgreSQL StatefulSet with its storage (deployed by `scripts/deploy-db.sh`) |
 | `k8s/rbac/` | What a workshop team may do: Role `student`, node read access, Service rules |

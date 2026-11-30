@@ -12,14 +12,7 @@ In this lab you break things and watch Kubernetes repair them **live**. For that
 | **B: Pods** | Watches API Pods appear and disappear | Step 1 |
 | **C: Traffic** | Shows what a client sees | Step 2 |
 
-**The files.** Your instructor gives you the link to this repository. Clone it once, in your home directory in Cloud Shell:
-
-```bash
-cd ~
-git clone <link-from-your-instructor>
-```
-
-**Your access file.** Your instructor emailed your pair a file `team-XX.kubeconfig`. It lets you work in your team's namespace, and it's valid for today only. Download it, then in Cloud Shell open the **⋮** menu → **Upload** and choose the file; it lands in your home directory. Both of you do this in your own Cloud Shell.
+**First, do the [Setup](lab0-setup.md)**: the repository cloned and your access file `team-XX.kubeconfig` in your home directory, in Cloud Shell or on your laptop.
 
 Run this in **each** of the three terminals (every terminal is a separate shell, and every command below uses `$KUBECONFIG` and `$NS`). Replace `team-XX` with your assigned namespace:
 
@@ -38,7 +31,7 @@ kubectl -n "$NS" auth can-i list pods
 kubectl -n "$NS" get pods
 ```
 
-The first command should print `yes` (you're logged in), the second should show `postgres-0`, the pre-deployed database. If you see `Unauthorized` or a question for a password, check the `export KUBECONFIG=...` line and the file name.
+The first command should print `yes` (you're logged in), the second should show `postgres-0`, the pre-deployed database. If not, see "If something goes wrong" in the [Setup](lab0-setup.md).
 
 > `-w` (watch) and `-f` (follow) keep running until you press **Ctrl+C**. That only stops the view, not anything in the cluster. The observer keeps an eye on terminals B and C and calls out what changes.
 
@@ -144,7 +137,7 @@ Your instructor may show this on the projector instead.
 kubectl -n "$NS" port-forward svc/api 8080:80
 ```
 
-Then open http://localhost:8080 (in Cloud Shell: **Web preview** on port 8080).
+Then open http://localhost:8080 (in Cloud Shell: **Web preview** → **Preview on port 8080**).
 
 Add a feedback record. Note: port-forward connects you to **one selected Pod**. It is a debugging tunnel, not the Service's load-balancing path. Use the client for traffic experiments.
 
