@@ -78,11 +78,12 @@ your team's namespace only, and it works for today only.
 ### 1. Get the repository
 
 In your terminal (Cloud Shell, or Git Bash/Terminal on your laptop), clone it into your home
-directory:
+directory. The last word, `kubernetes-workshop`, names the folder; keep it, because the labs use
+that name:
 
 ```bash
 cd ~
-git clone <link-from-your-instructor>
+git clone <link-from-your-instructor> kubernetes-workshop
 ```
 
 ### 2. Put the access file in your home directory

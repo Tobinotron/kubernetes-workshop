@@ -31,7 +31,7 @@ You need Docker (e.g. Docker Desktop, running), `kubectl` and `kind`. On macOS:
 `brew install kubectl kind`.
 
 ```bash
-git clone <link-to-this-repo>
+git clone <link-to-this-repo> kubernetes-workshop
 cd kubernetes-workshop
 ./scripts/kind-up.sh
 ```
