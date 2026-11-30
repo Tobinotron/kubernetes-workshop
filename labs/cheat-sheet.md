@@ -194,7 +194,7 @@ delete it and apply it again.
 ```bash
 kind create cluster --config scripts/kind-config.yaml   # create (name comes from the config)
 kind get clusters                                       # list clusters
-kind load docker-image campus-feedback:v1 --name campus # copy a local image into the cluster's nodes
+kind load docker-image <image>:<tag> --name campus     # copy a local image into the cluster's nodes
 kind delete cluster --name campus                       # delete everything
 docker ps                                               # each kind node is a container
 ```

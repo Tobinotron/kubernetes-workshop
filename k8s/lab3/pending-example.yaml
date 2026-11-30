@@ -14,7 +14,7 @@ metadata:
 spec:
   containers:
     - name: app
-      image: campus-feedback:v1
+      image: europe-west3-docker.pkg.dev/k8s-workshop-11-12-2026/workshop/campus-feedback:v1
       imagePullPolicy: IfNotPresent
       resources:
         requests:

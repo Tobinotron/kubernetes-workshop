@@ -22,7 +22,7 @@ spec:
     spec:
       containers:
         - name: client
-          image: campus-feedback:v1 # same image, different program
+          image: europe-west3-docker.pkg.dev/k8s-workshop-11-12-2026/workshop/campus-feedback:v1 # same image, different program
           imagePullPolicy: IfNotPresent
           command: ["python", "client.py"]
           env:

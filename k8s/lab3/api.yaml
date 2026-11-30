@@ -36,7 +36,7 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: api
-          image: campus-feedback:v2
+          image: europe-west3-docker.pkg.dev/k8s-workshop-11-12-2026/workshop/campus-feedback:v2
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

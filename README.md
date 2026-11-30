@@ -110,11 +110,13 @@ Pod `0/1 Running`?".
 | `k8s/rbac/` | What a workshop team may do: Role `student`, node read access, Service rules |
 | `k8s/lab5/demo/` | Identities for the Lab 5 demonstration |
 | `app/` | The Campus Feedback API (Python/FastAPI), traffic client, load generator, `cli.py` helper |
-| `scripts/` | Local cluster, image builds, resets, database setup and backup, workshop access files |
+| `scripts/` | Local cluster, GKE cluster (instructor), image builds, resets, database setup and backup, workshop access files |
 | `tests/` | Checks against the local cluster (permissions, access files, backup/restore, labs replayed) |
 
 The images: `campus-feedback:v1` (blue banner) and `v2` (green) are healthy releases. `v3` is used in
-Lab 2: find out there what it does. Every image also contains `client.py` (traffic), `loadgen.py`
+Lab 2: find out there what it does. Their full name is the workshop's Artifact Registry path
+(`europe-west3-docker.pkg.dev/.../campus-feedback:v1`, set in `scripts/config.sh`). On your own
+cluster, `kind-up.sh` builds them locally under that same name, so the manifests work unchanged. Every image also contains `client.py` (traffic), `loadgen.py`
 (Lab 3 load) and `cli.py` (talk to the API from inside the cluster:
 `kubectl -n "$NS" exec deploy/client -- python cli.py`).
 

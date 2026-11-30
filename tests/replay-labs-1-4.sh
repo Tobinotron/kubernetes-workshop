@@ -96,12 +96,12 @@ k wait --for=jsonpath='{.status.containerStatuses[0].restartCount}'=1 "pod/$POD"
 k wait --for=condition=Ready "pod/$POD" --timeout=60s
 k get pod "$POD" -o 'jsonpath={.metadata.uid} restarts={.status.containerStatuses[0].restartCount}{"\n"}'
 k describe pod "$POD"
-sed -i '' 's/image: campus-feedback:v1 #/image: campus-feedback:v2 #/; s/change-cause: "v1 with probes"/change-cause: "v2 release"/' k8s/lab2/api.yaml
+sed -i '' 's/campus-feedback:v1 #/campus-feedback:v2 #/; s/change-cause: "v1 with probes"/change-cause: "v2 release"/' k8s/lab2/api.yaml
 k_any diff -f k8s/lab2/api.yaml
 k apply -f k8s/lab2/api.yaml
 k rollout status deployment/api --timeout=90s
 k rollout history deployment/api
-sed -i '' 's/image: campus-feedback:v2 #/image: campus-feedback:v3 #/; s/change-cause: "v2 release"/change-cause: "v3 release"/' k8s/lab2/api.yaml
+sed -i '' 's/campus-feedback:v2 #/campus-feedback:v3 #/; s/change-cause: "v2 release"/change-cause: "v3 release"/' k8s/lab2/api.yaml
 k apply -f k8s/lab2/api.yaml
 k_any rollout status deployment/api --timeout=15s
 k get pods -l app=api
@@ -112,7 +112,7 @@ k get deploy api -o 'jsonpath={range .status.conditions[*]}{.type}={.status} {.r
 k rollout undo deployment/api
 k rollout status deployment/api --timeout=90s
 k rollout history deployment/api
-sed -i '' 's/image: campus-feedback:v3 #/image: campus-feedback:v2 #/; s/change-cause: "v3 release"/change-cause: "v2 release"/' k8s/lab2/api.yaml
+sed -i '' 's/campus-feedback:v3 #/campus-feedback:v2 #/; s/change-cause: "v3 release"/change-cause: "v2 release"/' k8s/lab2/api.yaml
 k diff -f k8s/lab2/api.yaml
 echo "  ok    $COUNT commands"
 

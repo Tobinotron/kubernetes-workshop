@@ -101,7 +101,7 @@ The app needs 10 seconds to start (`STARTUP_DELAY_SECONDS`). Answer from the man
 
 ## Step 5: Release v2 with a rolling update
 
-Edit `k8s/lab2/api.yaml`: set the image to `campus-feedback:v2` and the `kubernetes.io/change-cause` annotation to `"v2 release"`. Only the image and the change-cause should show up in the `diff`.
+Edit `k8s/lab2/api.yaml`: change the image tag (the end of the image line) from `v1` to `v2` and the `kubernetes.io/change-cause` annotation to `"v2 release"`. Only the image and the change-cause should show up in the `diff`.
 
 ```bash
 kubectl -n "$NS" diff -f k8s/lab2/api.yaml
@@ -114,7 +114,7 @@ From terminal C (the `versions:` lines), record how long both versions answered 
 
 ## Step 6: Release v3
 
-Set the image to `campus-feedback:v3` and the change-cause to `"v3 release"`. Apply it and watch:
+Change the image tag from `v2` to `v3` and the change-cause to `"v3 release"`. Apply it and watch:
 
 ```bash
 kubectl -n "$NS" apply -f k8s/lab2/api.yaml

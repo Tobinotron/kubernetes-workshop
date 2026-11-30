@@ -22,7 +22,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: loadgen
-          image: campus-feedback:v1
+          image: europe-west3-docker.pkg.dev/k8s-workshop-11-12-2026/workshop/campus-feedback:v1
           imagePullPolicy: IfNotPresent
           command: ["python", "loadgen.py"]
           env:

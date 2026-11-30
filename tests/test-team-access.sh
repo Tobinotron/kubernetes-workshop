@@ -61,13 +61,13 @@ test_psa_label_set() {
 test_privileged_pod_rejected() {
   section "privileged Pods rejected"
   expect_output "privileged Pod"         'violates PodSecurity "baseline' \
-    kubectl -n $NS run priv --image=campus-feedback:v1 --image-pull-policy=IfNotPresent --privileged --dry-run=server
+    kubectl -n $NS run priv --image=europe-west3-docker.pkg.dev/k8s-workshop-11-12-2026/workshop/campus-feedback:v1 --image-pull-policy=IfNotPresent --privileged --dry-run=server
   expect_output "hostPath Pod"           'violates PodSecurity "baseline' sh -c "kubectl -n $NS apply --dry-run=server -f - <<'EOF'
 apiVersion: v1
 kind: Pod
 metadata: {name: hostpath}
 spec:
-  containers: [{name: c, image: campus-feedback:v1, imagePullPolicy: IfNotPresent}]
+  containers: [{name: c, image: europe-west3-docker.pkg.dev/k8s-workshop-11-12-2026/workshop/campus-feedback:v1, imagePullPolicy: IfNotPresent}]
   volumes: [{name: host, hostPath: {path: /}}]
 EOF"
   # As the student: the Deployment is accepted, but its Pods are refused.
@@ -83,7 +83,7 @@ spec:
     spec:
       containers:
         - name: c
-          image: campus-feedback:v1
+          image: europe-west3-docker.pkg.dev/k8s-workshop-11-12-2026/workshop/campus-feedback:v1
           imagePullPolicy: IfNotPresent
           command: ["sleep", "3600"]
           securityContext: {privileged: true}
