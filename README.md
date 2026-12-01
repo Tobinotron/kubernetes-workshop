@@ -65,6 +65,7 @@ Do them in order; each one starts where the previous one ended.
 | [Lab 3](labs/lab3-resources-and-autoscaling.md) | Resources and horizontal autoscaling | 35 min |
 | [Lab 4](labs/lab4-configuration-and-storage.md) | Configuration and persistent storage | 30 min |
 | [Lab 5](labs/lab5-network-and-permissions.md) | Network access (NetworkPolicy) vs API permissions (RBAC) | 30 min |
+| [Incident challenge](labs/incident-challenge.md) | Workshop only: find and repair one unseen fault | 35 min |
 
 Look up commands and concepts in the [cheat sheet](labs/cheat-sheet.md).
 

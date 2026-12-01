@@ -74,6 +74,8 @@ expect_yes    "five handouts"              test ${#HANDOUTS[@]} -eq 5
 expect_yes    "workshop setup page"        test -s labs/lab0-setup.md
 expect_yes    "Lab 1 links the setup"      grep -q '](lab0-setup.md)' labs/lab1-deploy-and-reconcile.md
 expect_yes    "README links the setup"     grep -q '](labs/lab0-setup.md)' README.md
+expect_yes    "incident handout"           test -s labs/incident-challenge.md
+expect_yes    "README links the incident"  grep -q '](labs/incident-challenge.md)' README.md
 
 section "links"
 expect_yes    "public links resolve"       broken_links "${PUBLIC_MD[@]}"
@@ -87,7 +89,7 @@ fi
 
 section "handouts work for both ways of learning"
 expect_no     "no repo-path placeholder"   grep -l '<path-to-the-workshop-repo>' "${HANDOUTS[@]}"
-expect_no     "no # in handout commands"   has_code_comments "${HANDOUTS[@]}" labs/lab0-setup.md
+expect_no     "no # in handout commands"   has_code_comments "${HANDOUTS[@]}" labs/lab0-setup.md labs/incident-challenge.md
 for f in "${HANDOUTS[@]}"; do
   expect_yes  "self-study: ${f#labs/}"     grep -q 'On your own' "$f"
 done
@@ -108,6 +110,10 @@ risky_blocks() {
 
 section "no spoilers or weaknesses in public files"
 expect_no     "no incident fault names"    public_grep -i 'Pod remains Pending|has no backends|never becomes ready|connections time out|incident challenge repair|incident challenge "'
+# The exact fault details live only in the instructor's private copy; check them when it's there.
+if [ -f instructor/incident/spoiler-patterns.txt ]; then
+  expect_no   "no fault details (private)" public_grep -i -f instructor/incident/spoiler-patterns.txt
+fi
 expect_no     "no token-persistence hint"  public_grep -i 'valid token'
 expect_no     "v3 not called faulty"       grep -rqi 'faulty' k8s/
 expect_no     "demo files don't answer"    grep -qiE "real isolation|anyway" k8s/lab5/demo/deployer.yaml k8s/lab5/demo/secret-reader-deployment.yaml
