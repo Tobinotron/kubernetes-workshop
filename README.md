@@ -9,10 +9,10 @@ Written for a 5-hour workshop at the University of Salzburg, and usable on your 
 ## Two ways to use this repo
 
 - **In the workshop:** your instructor gives you the link to this repo and an access file for your
-  team's namespace. Start with [Setup](labs/lab0-setup.md), then [Lab 1](labs/lab1-deploy-and-reconcile.md).
+  team's namespace. Everything you do is in the [student handout (PDF)](labs/kubernetes-students.pdf): start with the
+  Setup (Lab 0), then Lab 1.
 - **On your own:** run a small Kubernetes cluster on your own computer with
-  [kind](https://kind.sigs.k8s.io/), set up as below, then follow the same labs. Where a lab says
-  "your instructor shows", it has an **On your own** box with the commands.
+  [kind](https://kind.sigs.k8s.io/), set up as below, then follow the same handout.
 
 ## Workshop: setup
 
@@ -23,7 +23,7 @@ environment, so there's nothing to install and no problems specific to Windows, 
 (shells, PATH, tool versions). If Cloud Shell doesn't work for you, your own laptop with `kubectl`
 works too.
 
-**[Setup](labs/lab0-setup.md)** has both ways step by step. Check your way **before** the workshop.
+The Setup (Lab 0) in the [student handout](labs/kubernetes-students.pdf) has both ways step by step. Check your way **before** the workshop.
 
 ## Learning on your own: setup
 
@@ -46,7 +46,7 @@ kubectl -n "$NS" get pods
 ```
 
 You should see `postgres-0` with `1/1 Running`. On your own cluster you have **admin access**: you
-need no access file, and commands marked "admin only" in the cheat sheet work.
+need no access file, and commands that need cluster-wide rights work too.
 
 In every terminal you open for a lab, `cd` into the repo and run `export NS=team-01`.
 
@@ -55,20 +55,19 @@ command as a normal word unless you run `setopt interactivecomments` first.
 
 ## The labs
 
-Do them in order; each one starts where the previous one ended.
+All labs are in one document, the **[student handout (PDF)](labs/kubernetes-students.pdf)**. Do them in order; each one
+starts where the previous one ended.
 
 | Lab | Topic | Time |
 |---|---|---|
-| [Setup](labs/lab0-setup.md) | Workshop only: terminal, repository and access file | 15 min |
-| [Lab 1](labs/lab1-deploy-and-reconcile.md) | Deploy and observe reconciliation: Deployments, Services, labels | 30 min |
-| [Lab 2](labs/lab2-probes-and-rollouts.md) | Probes and rolling updates, recovering from a bad release | 35 min |
-| [Lab 3](labs/lab3-resources-and-autoscaling.md) | Resources and horizontal autoscaling | 35 min |
-| [Lab 4](labs/lab4-configuration-and-storage.md) | Configuration and persistent storage | 30 min |
-| [Lab 5](labs/lab5-network-and-permissions.md) | Network access (NetworkPolicy) vs API permissions (RBAC) | 30 min |
-| [Incident challenge](labs/incident-challenge.md) | Workshop only: find and repair one unseen fault | 35 min |
-| [Lab 6 (homework)](labs/lab6-cicd-homework.md) | Build a CI/CD pipeline: GitHub Actions, a kind cluster in the runner, a GitHub account is all you need | 2–3 h |
-
-Look up commands and concepts in the [cheat sheet](labs/cheat-sheet.md).
+| Setup (Lab 0) | Workshop only: terminal, repository and access file | 15 min |
+| Lab 1 | Deploy and observe reconciliation: Deployments, Services, labels | 30 min |
+| Lab 2 | Probes and rolling updates, recovering from a bad release | 35 min |
+| Lab 3 | Resources and horizontal autoscaling | 35 min |
+| Lab 4 | Configuration and persistent storage | 30 min |
+| Lab 5 | Network access (NetworkPolicy) vs API permissions (RBAC) | 30 min |
+| Incident challenge | Workshop only: find and repair one unseen fault | 35 min |
+| Lab 6 (homework) | Build a CI/CD pipeline: GitHub Actions, a kind cluster in the runner, a GitHub account is all you need | 2–3 h |
 
 ## Starting over
 
@@ -118,7 +117,7 @@ Pod `0/1 Running`?".
 
 | Path | Contents |
 |---|---|
-| `labs/` | The workshop setup, the five lab handouts and the cheat sheet |
+| `labs/` | The student handout: setup, Labs 1–5, incident challenge and Lab 6 homework in one document (PDF, its Word source and a Markdown export) |
 | `k8s/lab1/` … `k8s/lab5/` | The manifests each lab applies and edits |
 | `k8s/db/` | PostgreSQL StatefulSet with its storage (deployed by `scripts/deploy-db.sh`) |
 | `k8s/rbac/` | What a workshop team may do: Role `student`, node read access, Service rules |

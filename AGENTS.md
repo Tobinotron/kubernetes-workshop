@@ -13,12 +13,9 @@ the labs for them.
 
 | Path | What it is |
 |---|---|
-| `labs/lab0-setup.md` | Workshop setup: Cloud Shell or own laptop, repo clone, access file, troubleshooting |
-| `labs/incident-challenge.md` | The final, graded challenge: one unseen fault per pair, rules and evidence sheet |
-| `labs/lab6-cicd-homework.md` | Homework after the workshop: the learner builds a GitHub Actions pipeline in their fork |
+| `labs/kubernetes-students.pdf` | The student handout, one document: Setup (Lab 0: Cloud Shell or own laptop, access file), Labs 1–5, the graded incident challenge (one unseen fault per pair) and the Lab 6 homework (a GitHub Actions pipeline in the learner's fork). **The source of truth for what the learner does.** |
+| `labs/kubernetes-students.docx`, `.md` | Its Word source and a Markdown export. In the export, the lines of a command box are run together into one line: take commands from the PDF |
 | `app/tests/` | Unit tests for the app (`python -m pytest app`), no database needed |
-| `labs/lab1-*.md` … `labs/lab5-*.md` | The lab handouts. **The source of truth for what the learner does.** |
-| `labs/cheat-sheet.md` | General commands and concepts |
 | `k8s/labN/` | Manifests each lab applies; learners edit some of them on purpose |
 | `k8s/db/`, `k8s/rbac/`, `k8s/lab5/demo/` | Database, team permissions, the Lab 5 demonstration |
 | `app/` | The app; `cli.py` is the learner's tool inside the cluster |
@@ -31,10 +28,12 @@ the labs for them.
   permissions limited to their team's namespace. `Forbidden` for cluster-wide commands is expected,
   not a bug. A team namespace allows at most 15 Pods: over that, new Pods don't appear at all and
   the events say `exceeded quota`. They work in Google Cloud Shell (recommended) or on their own
-  laptop (Git Bash on Windows); `labs/lab0-setup.md` covers both. For login problems, start with `kubectl auth whoami`.
+  laptop (Git Bash on Windows); the handout's Setup (Lab 0) covers both. For login problems, start with `kubectl auth whoami`.
 - **On their own:** a local kind cluster from `./scripts/kind-up.sh` (cluster `campus`, namespace
   `team-01`, database pre-deployed), admin access, no access file. Lab 5 needs a second namespace,
-  `team-02`; the Lab 5 handout's first **On your own** box sets it up.
+  `team-02`, that plays the instructor's. Set it up with admin access: `kubectl create namespace
+  team-02`, `./scripts/deploy-db.sh team-02`, then apply `k8s/lab4/configmap.yaml`,
+  `k8s/lab4/api.yaml` and `k8s/lab1/client.yaml` with `-n team-02`.
 
 Check which one applies before you suggest a command: `kubectl config current-context` and
 `echo "$KUBECONFIG"`.
@@ -53,10 +52,10 @@ Check which one applies before you suggest a command: `kubectl config current-co
 
 - **Let them predict first.** The handouts ask "predict first" questions and have evidence tables.
   Ask for their prediction before you explain or run anything. Give a hint before an answer.
-- **During the incident challenge** (`labs/incident-challenge.md`) it's graded: never name the
+- **During the incident challenge** (in the handout, after Lab 5) it's graded: never name the
   cause or the repair. Ask what they've looked at, have them show live output, and answer with a
   question that points to the next piece of evidence.
-- **Lab 6** (`labs/lab6-cicd-homework.md`) is open on purpose: you may help write and debug the
+- **Lab 6** (the homework at the end of the handout) is open on purpose: you may help write and debug the
   learner's workflow. The evidence and the answers to its questions must come from their own runs
   and their own reasoning, so don't fill those in for them.
 - **Don't give away the lab questions' answers** unless the learner has made an attempt or asks
