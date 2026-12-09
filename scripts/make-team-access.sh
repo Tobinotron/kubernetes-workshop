@@ -8,15 +8,16 @@
 #   ./scripts/make-team-access.sh team-01 --revoke               # cut a pair off now
 #
 # Per namespace it: enforces Pod Security "baseline", allows only ClusterIP Services
-# (k8s/rbac/team-service-policy.yaml), applies the Role
-# (k8s/rbac/student-role.yaml) and the node-reader ClusterRole, binds both to the
-# ServiceAccount "student" (plus read access to node heartbeats in kube-node-lease), issues a token and writes access/<namespace>.kubeconfig.
+# (k8s/rbac/team-service-policy.yaml), limits it to 15 Pods (k8s/rbac/team-quota.yaml),
+# applies the Role (k8s/rbac/student-role.yaml) and the node-reader ClusterRole, binds
+# both to the ServiceAccount "student" (plus read access to node heartbeats in
+# kube-node-lease), issues a token and writes access/<namespace>.kubeconfig.
 # Students:  export KUBECONFIG=~/<namespace>.kubeconfig
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 usage() {
-  sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
   exit 2
 }
 
@@ -77,6 +78,7 @@ ROWS=()
 for ns in "${NAMESPACES[@]}"; do
   kubectl label namespace "$ns" pod-security.kubernetes.io/enforce=baseline \
     kubernetes-workshop/team=true --overwrite >/dev/null
+  kubectl -n "$ns" apply -f k8s/rbac/team-quota.yaml >/dev/null
   kubectl -n "$ns" apply -f k8s/rbac/student-role.yaml >/dev/null
   kubectl -n "$ns" create serviceaccount student --dry-run=client -o yaml | kubectl apply -f - >/dev/null
   kubectl -n "$ns" create rolebinding student --role=student --serviceaccount="$ns:student" \

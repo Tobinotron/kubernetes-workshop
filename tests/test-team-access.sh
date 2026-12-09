@@ -130,6 +130,42 @@ test_refresh_is_idempotent() {
   expect_output "one RoleBinding"        "1" sh -c "kubectl -n $NS get rolebinding -o name | grep -c '/student$'"
 }
 
+test_pod_quota() {
+  section "at most 15 Pods per team"
+  expect_no     "none before access"     kubectl -n $SCRATCH get resourcequota team-pods
+  expect_output "quota of 15 Pods"       "15" kubectl -n $NS get resourcequota team-pods -o jsonpath='{.spec.hard.pods}'
+  expect_no     "student can't delete"   kubectl --kubeconfig "$KC" auth can-i delete resourcequotas -n $NS
+  expect_no     "student can't change"   kubectl --kubeconfig "$KC" auth can-i patch resourcequotas -n $NS
+  # As the student: a Deployment asking for 30 Pods gets only up to the limit.
+  kubectl --kubeconfig "$KC" -n $NS apply -f - >/dev/null 2>&1 <<'EOF'
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: quota-test, labels: {app: quota-test}}
+spec:
+  replicas: 30
+  selector: {matchLabels: {app: quota-test}}
+  template:
+    metadata: {labels: {app: quota-test}}
+    spec:
+      terminationGracePeriodSeconds: 0
+      containers:
+        - name: c
+          image: europe-west3-docker.pkg.dev/k8s-workshop-11-12-2026/workshop/campus-feedback:v1
+          imagePullPolicy: IfNotPresent
+          command: ["sleep", "3600"]
+          resources: {requests: {cpu: 1m, memory: 8Mi}}
+EOF
+  local i
+  for i in $(seq 1 30); do
+    kubectl -n $NS get events --field-selector reason=FailedCreate 2>/dev/null | grep -q 'exceeded quota' && break
+    sleep 1
+  done
+  expect_output "extra Pods refused"     "exceeded quota" kubectl -n $NS get events --field-selector reason=FailedCreate
+  expect_output "used stops at 15"       "15" kubectl -n $NS get resourcequota team-pods -o jsonpath='{.status.used.pods}'
+  kubectl -n $NS delete deployment quota-test --ignore-not-found >/dev/null
+  kubectl -n $NS wait --for=delete pod -l app=quota-test --timeout=60s >/dev/null 2>&1
+}
+
 test_short_token_expires() {
   section "token expiry (SLOW)"
   expect_yes    "10m file works"         kubectl --kubeconfig access/$SCRATCH.kubeconfig get pods -n $SCRATCH
@@ -170,6 +206,7 @@ test_privileged_pod_rejected
 test_service_types_limited
 test_postgres_admitted_under_baseline
 test_refresh_is_idempotent
+test_pod_quota
 if [ "${SLOW:-0}" = 1 ]; then
   ./scripts/make-team-access.sh $SCRATCH --duration 10m >/dev/null
   test_short_token_expires

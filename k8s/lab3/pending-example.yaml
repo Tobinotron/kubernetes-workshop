@@ -1,6 +1,6 @@
 # Lab 3: a Pod that can never be scheduled, for inspecting the Pending state.
-# Instructor applies it (in the instructor namespace on GKE: a team ResourceQuota
-# would reject it before it ever becomes Pending).
+# Instructor applies it, in a namespace without a CPU quota (a CPU quota would reject
+# it before it ever becomes Pending).
 #
 #   kubectl -n "$NS" apply -f k8s/lab3/pending-example.yaml
 #   kubectl -n "$NS" describe pod too-big | tail -5

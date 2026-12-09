@@ -1,0 +1,16 @@
+# At most 15 Pods in a team namespace. Applied by scripts/make-team-access.sh.
+#
+# The labs need at most 8 at once: database, client, 4 API Pods from the autoscaler,
+# 1 extra during a rollout, the load generator. The limit catches a typo such as
+# "replicas: 30" before it fills the nodes that every team shares.
+#
+# Over the limit, Kubernetes creates no further Pods (they don't appear at all, not
+# even as Pending). The reason is in the events, e.g. on the ReplicaSet:
+#   kubectl -n "$NS" get events
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: team-pods
+spec:
+  hard:
+    pods: "15"

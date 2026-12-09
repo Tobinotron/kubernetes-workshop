@@ -27,8 +27,9 @@ the labs for them.
 
 - **Workshop:** the learner uses an access file (`export KUBECONFIG=~/team-XX.kubeconfig`) with
   permissions limited to their team's namespace. `Forbidden` for cluster-wide commands is expected,
-  not a bug. They work in Google Cloud Shell (recommended) or on their own laptop (Git Bash on
-  Windows); `labs/lab0-setup.md` covers both. For login problems, start with `kubectl auth whoami`.
+  not a bug. A team namespace allows at most 15 Pods: over that, new Pods don't appear at all and
+  the events say `exceeded quota`. They work in Google Cloud Shell (recommended) or on their own
+  laptop (Git Bash on Windows); `labs/lab0-setup.md` covers both. For login problems, start with `kubectl auth whoami`.
 - **On their own:** a local kind cluster from `./scripts/kind-up.sh` (cluster `campus`, namespace
   `team-01`, database pre-deployed), admin access, no access file. Lab 5 needs a second namespace,
   `team-02`; the Lab 5 handout's first **On your own** box sets it up.
