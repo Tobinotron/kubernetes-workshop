@@ -66,6 +66,7 @@ Do them in order; each one starts where the previous one ended.
 | [Lab 4](labs/lab4-configuration-and-storage.md) | Configuration and persistent storage | 30 min |
 | [Lab 5](labs/lab5-network-and-permissions.md) | Network access (NetworkPolicy) vs API permissions (RBAC) | 30 min |
 | [Incident challenge](labs/incident-challenge.md) | Workshop only: find and repair one unseen fault | 35 min |
+| [Lab 6 (homework)](labs/lab6-cicd-homework.md) | Build a CI/CD pipeline: GitHub Actions, a kind cluster in the runner, a GitHub account is all you need | 2–3 h |
 
 Look up commands and concepts in the [cheat sheet](labs/cheat-sheet.md).
 

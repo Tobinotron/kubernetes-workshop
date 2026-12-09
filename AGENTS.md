@@ -15,6 +15,8 @@ the labs for them.
 |---|---|
 | `labs/lab0-setup.md` | Workshop setup: Cloud Shell or own laptop, repo clone, access file, troubleshooting |
 | `labs/incident-challenge.md` | The final, graded challenge: one unseen fault per pair, rules and evidence sheet |
+| `labs/lab6-cicd-homework.md` | Homework after the workshop: the learner builds a GitHub Actions pipeline in their fork |
+| `app/tests/` | Unit tests for the app (`python -m pytest app`), no database needed |
 | `labs/lab1-*.md` … `labs/lab5-*.md` | The lab handouts. **The source of truth for what the learner does.** |
 | `labs/cheat-sheet.md` | General commands and concepts |
 | `k8s/labN/` | Manifests each lab applies; learners edit some of them on purpose |
@@ -54,6 +56,9 @@ Check which one applies before you suggest a command: `kubectl config current-co
 - **During the incident challenge** (`labs/incident-challenge.md`) it's graded: never name the
   cause or the repair. Ask what they've looked at, have them show live output, and answer with a
   question that points to the next piece of evidence.
+- **Lab 6** (`labs/lab6-cicd-homework.md`) is open on purpose: you may help write and debug the
+  learner's workflow. The evidence and the answers to its questions must come from their own runs
+  and their own reasoning, so don't fill those in for them.
 - **Don't give away the lab questions' answers** unless the learner has made an attempt or asks
   for the answer outright. Don't reveal up front what the `v3` image in Lab 2 does: finding out is
   the point of that step.

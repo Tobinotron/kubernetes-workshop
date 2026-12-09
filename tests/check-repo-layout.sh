@@ -76,6 +76,10 @@ expect_yes    "Lab 1 links the setup"      grep -q '](lab0-setup.md)' labs/lab1-
 expect_yes    "README links the setup"     grep -q '](labs/lab0-setup.md)' README.md
 expect_yes    "incident handout"           test -s labs/incident-challenge.md
 expect_yes    "README links the incident"  grep -q '](labs/incident-challenge.md)' README.md
+expect_yes    "Lab 6 homework handout"     test -s labs/lab6-cicd-homework.md
+expect_yes    "README links Lab 6"         grep -q '](labs/lab6-cicd-homework.md)' README.md
+expect_no     "no workflows in public"     test -e .github/workflows
+expect_yes    "AGENTS: Lab 6 rule"         grep -q 'lab6-cicd-homework' AGENTS.md
 
 section "links"
 expect_yes    "public links resolve"       broken_links "${PUBLIC_MD[@]}"
@@ -89,7 +93,7 @@ fi
 
 section "handouts work for both ways of learning"
 expect_no     "no repo-path placeholder"   grep -l '<path-to-the-workshop-repo>' "${HANDOUTS[@]}"
-expect_no     "no # in handout commands"   has_code_comments "${HANDOUTS[@]}" labs/lab0-setup.md labs/incident-challenge.md
+expect_no     "no # in handout commands"   has_code_comments "${HANDOUTS[@]}" labs/lab0-setup.md labs/lab6-cicd-homework.md labs/incident-challenge.md
 for f in "${HANDOUTS[@]}"; do
   expect_yes  "self-study: ${f#labs/}"     grep -q 'On your own' "$f"
 done
