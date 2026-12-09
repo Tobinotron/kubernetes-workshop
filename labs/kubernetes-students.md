@@ -60,7 +60,7 @@ Your instructor gives you two things: the **link to this repository**, and by em
 
 In your terminal (Cloud Shell, or Git Bash/Terminal on your laptop), clone it into your home directory:
 
-| cd ~git clone **<link-from-your-instructor>** |
+| cd ~git clone https://github.com/Tobinotron/kubernetes-workshop |
 | --- |
 2. Put the access file in your home directory
 
