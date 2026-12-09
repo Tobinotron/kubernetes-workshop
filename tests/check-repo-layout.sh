@@ -80,6 +80,9 @@ expect_yes    "Lab 6 homework handout"     test -s labs/lab6-cicd-homework.md
 expect_yes    "README links Lab 6"         grep -q '](labs/lab6-cicd-homework.md)' README.md
 expect_no     "no workflows in public"     test -e .github/workflows
 expect_yes    "AGENTS: Lab 6 rule"         grep -q 'lab6-cicd-homework' AGENTS.md
+expect_yes    "Lab 6: Python versions"     grep -q 'Python 3.10 to 3.13' labs/lab6-cicd-homework.md
+expect_yes    "Lab 6: NS set in workflow"  grep -q 'NS: team-01' labs/lab6-cicd-homework.md
+expect_no     "Lab 6: no Lab 2 spoiler"    grep -q 'Compare Lab 2' labs/lab6-cicd-homework.md
 
 section "links"
 expect_yes    "public links resolve"       broken_links "${PUBLIC_MD[@]}"

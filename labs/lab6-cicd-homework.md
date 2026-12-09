@@ -42,7 +42,10 @@ Workflows live in `.github/workflows/` in the repo; that folder doesn't exist ye
 
 ## Step 1: Run the unit tests yourself (optional)
 
-The tests are in `app/tests/`. They need no database. With Python 3.12 or newer:
+The tests are in `app/tests/`. They need no database. You need **Python 3.10 to 3.13**: Python
+3.14 doesn't work yet, because one of the app's libraries has no build for it. Check with
+`python3 --version`. If it shows 3.14, use `python3.13` in the first line below instead (on macOS:
+`brew install python@3.13`).
 
 ```bash
 python3 -m venv .venv
@@ -62,6 +65,9 @@ tab shows each job's log. Open a hint only when you're stuck.
 
 Three jobs: `test`, then `build`, then `deploy`. A job runs after another one only if you say so
 with `needs:`. If a job it needs fails, it's **skipped**. That is criterion 1.
+
+The hints use `$NS` for the namespace, like the labs. Set it once for the whole workflow, in a
+top-level `env:` block with `NS: team-01`.
 
 </details>
 
@@ -170,7 +176,7 @@ or **stop** and do something else first? Why?
 
 - **A release that is never ready.** Build one with the build argument
   `APP_FAULT=never-ready`. What does `rollout status` do, what does your pipeline do, and does
-  Kubernetes roll back on its own? (Compare Lab 2.)
+  Kubernetes roll back on its own?
 - **A manual approval** before deploying: GitHub **environments** with required reviewers.
 - **Logging in to a real cloud without a stored password:** read how GitHub's OpenID Connect
   tokens work with Google Cloud's Workload Identity Federation. Which secrets would your pipeline
