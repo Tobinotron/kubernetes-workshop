@@ -1,84 +1,82 @@
-Kubernetes Workshop · Lab 0
+Kubernetes Workshop · Setup
 
 Setup
 
 Before Lab 1
 
-Time: 10 minutes before the workshop, 5 minutes at its start.
+Time: about 15 minutes, before Friday afternoon.
 
-In the workshop you work on a shared Kubernetes cluster in Google Cloud. You need a terminal with kubectl (the Kubernetes command-line tool), a copy of this repository, and the **access file** for your team. You work in pairs; set up both of your computers, so you can swap who types.
+In the workshop you work on a shared Kubernetes cluster in Google Cloud, using Google Cloud Shell: a Linux terminal in your browser, with kubectl and git already installed. You need a personal Google account (e.g. Gmail); your university account is not a Google account. If you don't have a Google account of your own, you'll form a team with a participant who has one.
 
-There are two ways to get a terminal. **Use Path A if you can.**
+You don't get any rights in a Google Cloud project, and nothing costs you money: the cluster runs in the instructor's project.
 
-|  | Path A: Google Cloud Shell (recommended) | Path B: your own laptop |
-| --- | --- | --- |
-| What it is | A Linux terminal in your browser, with kubectl and git already installed | Your own terminal, with kubectl and git you install |
-| You need | A Google account | macOS, Linux, or Windows with Git Bash |
-| Why | The same for everyone, nothing to install, no problems specific to your operating system | For when Cloud Shell doesn't work for you |
-You don't get any rights in a Google Cloud project, and nothing costs you money: the cluster runs in the instructor's project. Your access file is your only key to it.
+Set up Cloud Shell
 
-Before the workshop: check your path
+Do this before Friday afternoon, so there's time to fix problems.
 
-Do this at home, so there's time to fix problems.
-
-Path A: Google Cloud Shell
-
-Open https://shell.cloud.google.com and sign in with your Google account.
+Open https://shell.cloud.google.com and sign in with your personal Google account.
 
 The first time, accept the terms of service. After a few seconds you get a terminal.
 
-Check that the tools are there:
+Check the tools
+
+In the Cloud Shell terminal, run:
 
 | kubectl version --clientgit --version |
 | --- |
-Both print a version number. You're done; close the tab.
+Both print a version number.
 
-If you see a message that Cloud Shell or Google Cloud **isn't available for your account**, your organization has switched it off. This is common with university accounts. Try a personal Google account (e.g. Gmail) instead, or use Path B.
+Get the repository
 
-Path B: your own laptop
-
-Install kubectl and git:
-
-| Your system | Install |
-| --- | --- |
-| macOS | brew install kubectl (Homebrew). git comes with macOS: run git --version and accept the offer to install the developer tools. |
-| Windows | Install Git for Windows; it includes **Git Bash**. Then, in PowerShell: winget install -e --id Kubernetes.kubectl. |
-| Linux | kubectl: follow “Install kubectl on Linux”. git: your package manager. |
-**On Windows, use Git Bash for everything in the labs**, not PowerShell or the Command Prompt. The labs use bash commands (export, \ at the end of a line, grep) that don't work there. Open a new Git Bash window after installing, so it finds kubectl.
-
-Check, in your terminal (Git Bash on Windows):
-
-| kubectl version --clientgit --version |
-| --- |
-kubectl should show Client Version: v1.35 or newer. Older versions often work, but aren't supported with this cluster.
-
-At the start of the workshop
-
-Your instructor gives you two things: the **link to this repository**, and by email an **access file** team-XX.kubeconfig for your pair (XX is your team number). The file lets you work in your team's namespace only, and it works for today only.
-
-1. Get the repository
-
-In your terminal (Cloud Shell, or Git Bash/Terminal on your laptop), clone it into your home directory:
+Clone it into your home directory:
 
 | cd ~git clone https://github.com/Tobinotron/kubernetes-workshop |
 | --- |
+Check that it's there:
+
+| ls ~/kubernetes-workshop |
+| --- |
+It shows app, k8s, labs and more. The copy stays in Cloud Shell until the workshop, and on Friday we update it together if needed.
+
+If something goes wrong
+
+| You see | Cause and fix |
+| --- | --- |
+| Cloud Shell or Google Cloud isn't available for your account | You're signed in with a university or work account. Sign in with your personal Google account. |
+| fatal: destination path 'kubernetes-workshop' already exists | You've already cloned it. Nothing to do. |
+Kubernetes Workshop · Lab 0
+
+Connect to the cluster
+
+Before Lab 1
+
+Time: 5 minutes at the start of the workshop.
+
+At the start of the workshop
+
+You already have the **repository**. Your instructor sends you one new thing by email: an **access file** team-XX.kubeconfig (XX is your number). The file lets you work in your namespace only, and it works for today only.
+
+1. Update the repository
+
+In your terminal (Cloud Shell), update your copy:
+
+| cd ~/kubernetes-workshopgit pull |
+| --- |
+If you didn't clone it at home, run the two lines from "Get the repository" in the Setup now.
+
 2. Put the access file in your home directory
 
 Download the file from the email.
 
-**Path A:** in Cloud Shell, open the ⋮ menu (top right of the terminal) → **Upload** and choose the file. It lands in your home directory.
+In Cloud Shell, open the ⋮ menu (top right of the terminal) → Upload and choose the file. It lands in your home directory.
 
-**Path B:** move it from your downloads folder into your home directory, for example:
-
-| mv ~/Downloads/**team-XX**.kubeconfig ~/ |
-| --- |
-Replace team-XX with your team, here and below. Check that it's there, with exactly that name:
+Replace team-XX with your number, here and below. Check that it's there, with exactly that name:
 
 | ls ~/*.kubeconfig |
 | --- |
 If your browser renamed it (e.g. team-03 (1).kubeconfig), rename it: mv ~/"team-03 (1).kubeconfig" ~/team-03.kubeconfig.
 
-With the repository and the file in your home directory, every command in the labs is the same on both paths.
+With the repository and the file in your home directory, you're ready for the labs.
 
 3. Log in and check
 
@@ -90,7 +88,7 @@ Then check who you are and what's there:
 
 | kubectl auth whoamikubectl -n "$NS" get pods |
 | --- |
-auth whoami shows the username system:serviceaccount:team-XX:student: that's your pair's identity in the cluster. get pods shows postgres-0, the database your instructor prepared for your team. You're ready for **Lab 1**.
+auth whoami shows the username system:serviceaccount:team-XX:student: that's your identity in the cluster. get pods shows postgres-0, the database your instructor prepared for you. You're ready for **Lab 1**.
 
 If something goes wrong
 
@@ -98,17 +96,13 @@ If something goes wrong
 | --- | --- |
 | The connection to the server localhost:8080 was refused | This terminal doesn't use your access file. Run the export KUBECONFIG=... line again and check the file name with ls ~/*.kubeconfig. |
 | error: You must be logged in to the server (Unauthorized) | The file is from another day, or was changed. Ask your instructor for a new one. |
-| Forbidden for get pods in your namespace | $NS doesn't match your file. Check echo "$NS" against the team in the file name. |
-| Forbidden for commands without -n "$NS", like kubectl get namespaces | Expected: your access covers your team's namespace only. |
-| auth whoami shows another name, and commands work that shouldn't | You're logged in to another cluster of your own (Path B). Run the export KUBECONFIG=... line in this terminal. |
-| export: command not found, or \ at the end of a line breaks the command | You're in PowerShell or the Command Prompt. Use Git Bash. |
-| kubectl: command not found | Path B: open a new terminal after installing. On Windows, check that you're in Git Bash. |
-| Cloud Shell says it isn't available for your account | Use a personal Google account, or Path B. |
+| Forbidden for get pods in your namespace | $NS doesn't match your file. Check echo "$NS" against the number in the file name. |
+| Forbidden for commands without -n "$NS", like kubectl get namespaces | Expected: your access covers your namespace only. |
 Kubernetes Workshop · Lab 1
 
 Deploy and observe reconciliation
 
-Time: 30 minutes.   Roles: one driver types, one observer records evidence. Swap after the lab.
+Time: 30 minutes.
 
  STEP 0   Set up three terminals
 
@@ -116,10 +110,10 @@ In this lab you break things and watch Kubernetes repair them **live**. For that
 
 | Terminal | Role | Used from |
 | --- | --- | --- |
-| A: Commands | The driver types the lab commands here | Step 1 |
+| A: Commands | You type the lab commands here | Step 1 |
 | B: Pods | Watches API Pods appear and disappear | Step 1 |
 | C: Traffic | Shows what a client sees | Step 2 |
-**First, do the Setup (Lab 0)**: the repository cloned and your access file team-XX.kubeconfig in your home directory, in Cloud Shell or on your laptop.
+**First, do the Setup** and Lab 0: the repository cloned and your access file team-XX.kubeconfig in your home directory, in Cloud Shell.
 
 Run this in **each** of the three terminals (every terminal is a separate shell, and every command below uses $KUBECONFIG and $NS). Replace team-XX with your assigned namespace:
 
@@ -131,9 +125,9 @@ Check in terminal A:
 
 | kubectl -n "$NS" auth can-i list podskubectl -n "$NS" get pods |
 | --- |
-The first command should print yes (you're logged in), the second should show postgres-0, the pre-deployed database. If not, see "If something goes wrong" in the **Setup (Lab 0)**.
+The first command should print yes (you're logged in), the second should show postgres-0, the pre-deployed database. If not, see "If something goes wrong" in Lab 0.
 
--w (watch) and -f (follow) keep running until you press **Ctrl+C**. That only stops the view, not anything in the cluster. The observer keeps an eye on terminals B and C and calls out what changes.
+-w (watch) and -f (follow) keep running until you press **Ctrl+C**. That only stops the view, not anything in the cluster. Keep an eye on terminals B and C and note what changes.
 
  STEP 1   Deploy the API and its Service
 
@@ -213,9 +207,9 @@ Then open http://localhost:8080 (in Cloud Shell: **Web preview → Preview on po
 
 Add a feedback record. Note: port-forward connects you to **one selected Pod**. It is a debugging tunnel, not the Service's load-balancing path. Use the client for traffic experiments.
 
-Evidence (one per pair)
+Evidence
 
-Team  	   Names  	
+Number  	 Name  	
 
 |  | Before | After |
 | --- | --- | --- |
@@ -234,7 +228,7 @@ Kubernetes Workshop · Lab 2
 
 Probes and rolling updates
 
-Time: 35 minutes.   Roles: swap driver and observer from Lab 1.
+Time: 35 minutes.
 
  STEP 0   Terminals
 
@@ -342,9 +336,9 @@ What happened to the revision numbers?
 | --- |
 The diff should show no change to the image or the change-cause.
 
-Evidence (one per pair)
+Evidence
 
-Team  	   Names  	
+Number  	 Name  	
 
 | Observation | Readiness failure | Liveness failure |
 | --- | --- | --- |
@@ -367,7 +361,7 @@ Kubernetes Workshop · Lab 3
 
 Resources and horizontal autoscaling
 
-Time: 35 minutes.   Roles: swap driver and observer.
+Time: 35 minutes.
 
  STEP 0   Terminals
 
@@ -490,9 +484,9 @@ The apply goes back to a fixed 2 replicas:
 
 | kubectl -n "$NS" delete job loadgen --ignore-not-foundkubectl -n "$NS" delete hpa apikubectl -n "$NS" apply -f k8s/lab3/api.yamlkubectl -n "$NS" get deploy api |
 | --- |
-Evidence (one per pair)
+Evidence
 
-Team  	   Names  	
+Number  	 Name  	
 
 | Time | CPU utilization (HPA) | Replicas | Load p50 / p95 latency | Notes |
 | --- | --- | --- | --- | --- |
@@ -515,7 +509,7 @@ Kubernetes Workshop · Lab 4
 
 Configuration and persistent storage
 
-Time: 30 minutes.   Roles: swap driver and observer.
+Time: 30 minutes.
 
  STEP 0   Terminals
 
@@ -588,7 +582,7 @@ Did terminal B show any Pod changes? Now restart the Pods through a rolling upda
 | --- |
  STEP 3   Create records
 
-Use your pair number so you can recognise your records:
+Replace XX with your number so you can recognise your records:
 
 | kubectl -n "$NS" exec deploy/client -- python cli.py add "**Pair XX**: first record"kubectl -n "$NS" exec deploy/client -- python cli.py add "**Pair XX**: second record"kubectl -n "$NS" exec deploy/client -- python cli.py list |
 | --- |
@@ -624,9 +618,9 @@ Watch terminal B until postgres-0 is 1/1 Running again, and terminal C for faile
 | --- |
 Did the API Pods restart? Why not? What did users see during the restart (terminal C)? For how long? Stop the reads in terminal C with Ctrl+C.
 
-Evidence (one per pair)
+Evidence
 
-Team  	   Names  	
+Number  	 Name  	
 
 |  | Before | After |
 | --- | --- | --- |
@@ -647,7 +641,7 @@ Kubernetes Workshop · Lab 5
 
 Separate network access from API permissions
 
-Time: 30 minutes.   Roles: swap driver and observer.
+Time: 30 minutes.
 
 Two different questions, two different Kubernetes mechanisms:
 
@@ -730,9 +724,9 @@ Why may you delete a Deployment but not the database volume? Why may you create 
 
 Leave your policy in place unless your instructor says otherwise. Stop the reads in terminal B with **Ctrl+C**.
 
-Evidence (one per pair)
+Evidence
 
-Team  	   Names  	
+Number  	 Name  	
 
 Connectivity matrix (OPEN / BLOCKED, or ✓ / ✗ for cli.py list)
 
@@ -765,9 +759,9 @@ Kubernetes Workshop · Final challenge
 
 Incident challenge
 
-Time: 35 minutes: 5 briefing, 22 investigating, 8 explaining to another pair.   Roles: one driver, one observer, as in the labs. Swap halfway.
+Time: 35 minutes: 5 briefing, 22 investigating, 8 explaining to another participant.
 
-Your instructor has reset your namespace to the same healthy state for every pair (the end of Labs 4 and 5: the API with its probes, the ConfigMap, the client, the database and its network rule), then changed **one** thing. Something no longer works the way it should. Your job:
+Your instructor has reset your namespace to the same healthy state for every participant (the end of Labs 4 and 5: the API with its probes, the ConfigMap, the client, the database and its network rule), then changed **one** thing. Something no longer works the way it should. Your job:
 
 1. **Find the cause** from what the cluster shows you.
 
@@ -829,15 +823,15 @@ None of these tells you the answer; together they show you what the cluster thin
 | What do users get? | kubectl -n "$NS" exec deploy/client -- python cli.py info (also list, get <path>) |
 | Can one Pod reach another? | kubectl -n "$NS" exec <pod> -- python cli.py tcp <host> <port> |
 | What can the nodes offer? | kubectl get nodes --show-labels and kubectl describe node <name> |
-Explaining to another pair (last 8 minutes)
+Explaining to another participant (last 8 minutes)
 
-Your instructor pairs you with a team that had a different incident. Each pair explains in 3 minutes: the symptom, the evidence that led to the cause, the component that reacted, the repair, the proof. Listen for: which evidence would have told the two incidents apart?
+Your instructor pairs you with a participant who had a different incident. Each of you explains in 3 minutes: the symptom, the evidence that led to the cause, the component that reacted, the repair, the proof. Listen for: which evidence would have told the two incidents apart?
 
 **Done early?** Tell your instructor: you may get a second incident.
 
-Evidence (one per pair)
+Evidence
 
-Team  	   Names  	
+Number  	 Name  	
 
 |  | Your answer |
 | --- | --- |

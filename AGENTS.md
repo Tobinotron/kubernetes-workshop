@@ -13,7 +13,8 @@ the labs for them.
 
 | Path | What it is |
 |---|---|
-| `labs/kubernetes-students.pdf` | The student handout, one document: Setup (Lab 0: Cloud Shell or own laptop, access file), Labs 1–5, the graded incident challenge (one unseen fault per pair) and the Lab 6 homework (a GitHub Actions pipeline in the learner's fork). **The source of truth for what the learner does.** |
+| `labs/kubernetes-students.pdf` | The student handout, one document: Setup (at home: Cloud Shell, clone the repo), Lab 0 (at the start: update the repo, access file), Labs 1–5, the graded incident challenge (one unseen fault per learner) and the Lab 6 homework (a GitHub Actions pipeline in the learner's fork). **The source of truth for what the learner does.** |
+| `labs/kubernetes-setup.pdf` | The Setup on its own, emailed to learners before the workshop |
 | `labs/kubernetes-students.docx`, `.md` | Its Word source and a Markdown export. In the export, the lines of a command box are run together into one line: take commands from the PDF |
 | `app/tests/` | Unit tests for the app (`python -m pytest app`), no database needed |
 | `k8s/labN/` | Manifests each lab applies; learners edit some of them on purpose |
@@ -25,10 +26,11 @@ the labs for them.
 ## Two ways of working
 
 - **Workshop:** the learner uses an access file (`export KUBECONFIG=~/team-XX.kubeconfig`) with
-  permissions limited to their team's namespace. `Forbidden` for cluster-wide commands is expected,
+  permissions limited to their own namespace. `Forbidden` for cluster-wide commands is expected,
   not a bug. A team namespace allows at most 15 Pods: over that, new Pods don't appear at all and
-  the events say `exceeded quota`. They work in Google Cloud Shell (recommended) or on their own
-  laptop (Git Bash on Windows); the handout's Setup (Lab 0) covers both. For login problems, start with `kubectl auth whoami`.
+  the events say `exceeded quota`. Learners work alone, each in their own namespace, in Google Cloud
+  Shell with a personal Google account (someone without one shares a namespace with another
+  learner). The handout's Setup and Lab 0 cover it. For login problems, start with `kubectl auth whoami`.
 - **On their own:** a local kind cluster from `./scripts/kind-up.sh` (cluster `campus`, namespace
   `team-01`, database pre-deployed), admin access, no access file. Lab 5 needs a second namespace,
   `team-02`, that plays the instructor's. Set it up with admin access: `kubectl create namespace

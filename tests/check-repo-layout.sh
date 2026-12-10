@@ -79,6 +79,8 @@ expect_yes    "Word source"                test -s "$DOC.docx"
 expect_yes    "Markdown export"            test -s "$DOC.md"
 expect_yes    "handout has every part"     handout_has_all_parts
 expect_yes    "README links the PDF"       grep -q "](labs/kubernetes-students.pdf)" README.md
+expect_yes    "setup PDF exists"           test -s labs/kubernetes-setup.pdf
+expect_yes    "README links setup PDF"     grep -q "](labs/kubernetes-setup.pdf)" README.md
 expect_yes    "AGENTS names the PDF"       grep -q 'kubernetes-students.pdf' AGENTS.md
 expect_no     "no old handout links"       grep -qE 'labs/(lab[0-6]-|cheat-sheet|incident-challenge)' README.md AGENTS.md
 expect_no     "no workflows in public"     test -e .github/workflows

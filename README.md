@@ -8,22 +8,23 @@ Written for a 5-hour workshop at the University of Salzburg, and usable on your 
 
 ## Two ways to use this repo
 
-- **In the workshop:** your instructor gives you the link to this repo and an access file for your
-  team's namespace. Everything you do is in the [student handout (PDF)](labs/kubernetes-students.pdf): start with the
-  Setup (Lab 0), then Lab 1.
+- **In the workshop:** you do the [Setup (PDF)](labs/kubernetes-setup.pdf) at home before the workshop.
+  At the start, your instructor emails you an access file for your namespace. Everything you do is
+  in the [student handout (PDF)](labs/kubernetes-students.pdf): Lab 0 connects you to the cluster,
+  then Lab 1.
 - **On your own:** run a small Kubernetes cluster on your own computer with
   [kind](https://kind.sigs.k8s.io/), set up as below, then follow the same handout.
 
 ## Workshop: setup
 
 In the workshop, the cluster runs in Google Cloud and you reach it with an access file from your
-instructor. The recommended terminal is **Google Cloud Shell**: a Linux terminal in your browser,
-free with a Google account, with `kubectl` and `git` already installed. Everyone gets the same
-environment, so there's nothing to install and no problems specific to Windows, macOS or Linux
-(shells, PATH, tool versions). If Cloud Shell doesn't work for you, your own laptop with `kubectl`
-works too.
+instructor. You work in **Google Cloud Shell**: a Linux terminal in your browser, free with a
+personal Google account (a university account won't work), with `kubectl` and `git` already
+installed. Everyone gets the same environment, so there's nothing to install and no problems
+specific to Windows, macOS or Linux.
 
-The Setup (Lab 0) in the [student handout](labs/kubernetes-students.pdf) has both ways step by step. Check your way **before** the workshop.
+Do the [Setup (PDF)](labs/kubernetes-setup.pdf) **before** the workshop: it checks Cloud Shell and
+clones this repository there. It's also the first part of the student handout.
 
 ## Learning on your own: setup
 
@@ -60,7 +61,8 @@ starts where the previous one ended.
 
 | Lab | Topic | Time |
 |---|---|---|
-| Setup (Lab 0) | Workshop only: terminal, repository and access file | 15 min |
+| Setup | Workshop only, at home: Cloud Shell and the repository | 15 min |
+| Lab 0 | Workshop only: connect to the cluster with your access file | 5 min |
 | Lab 1 | Deploy and observe reconciliation: Deployments, Services, labels | 30 min |
 | Lab 2 | Probes and rolling updates, recovering from a bad release | 35 min |
 | Lab 3 | Resources and horizontal autoscaling | 35 min |
@@ -117,7 +119,7 @@ Pod `0/1 Running`?".
 
 | Path | Contents |
 |---|---|
-| `labs/` | The student handout: setup, Labs 1–5, incident challenge and Lab 6 homework in one document (PDF, its Word source and a Markdown export) |
+| `labs/` | The student handout: Setup, Labs 0–5, incident challenge and Lab 6 homework in one document (PDF, its Word source and a Markdown export), and the Setup on its own (`kubernetes-setup.pdf`) |
 | `k8s/lab1/` … `k8s/lab5/` | The manifests each lab applies and edits |
 | `k8s/db/` | PostgreSQL StatefulSet with its storage (deployed by `scripts/deploy-db.sh`) |
 | `k8s/rbac/` | What a workshop team may do: Role `student`, node read access, Service rules |
