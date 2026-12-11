@@ -9,11 +9,11 @@ Written for a 5-hour workshop at the University of Salzburg, and usable on your 
 ## Two ways to use this repo
 
 - **In the workshop:** you do the [Setup (PDF)](labs/kubernetes-setup.pdf) at home before the workshop.
-  At the start, your instructor emails you an access file for your namespace. Everything you do is
-  in the [student handout (PDF)](labs/kubernetes-students.pdf): Lab 0 connects you to the cluster,
+  At the start, your instructor emails you an access file for your namespace and gives you the
+  student handout in print. Everything you do is in the handout: Lab 0 connects you to the cluster,
   then Lab 1.
 - **On your own:** run a small Kubernetes cluster on your own computer with
-  [kind](https://kind.sigs.k8s.io/), set up as below, then follow the same handout.
+  [kind](https://kind.sigs.k8s.io/), set up as below, then follow your handout from the workshop.
 
 ## Workshop: setup
 
@@ -56,8 +56,8 @@ command as a normal word unless you run `setopt interactivecomments` first.
 
 ## The labs
 
-All labs are in one document, the **[student handout (PDF)](labs/kubernetes-students.pdf)**. Do them in order; each one
-starts where the previous one ended.
+All labs are in one document, the **student handout**. You get it in print at the workshop; it
+isn't in this repo. Do the labs in order; each one starts where the previous one ended.
 
 | Lab | Topic | Time |
 |---|---|---|
@@ -119,7 +119,7 @@ Pod `0/1 Running`?".
 
 | Path | Contents |
 |---|---|
-| `labs/` | The student handout: Setup, Labs 0–5, incident challenge and Lab 6 homework in one document (PDF, its Word source and a Markdown export), and the Setup on its own (`kubernetes-setup.pdf`) |
+| `labs/` | The Setup you do at home (`kubernetes-setup.pdf`). The student handout (Setup, Labs 0–5, incident challenge and Lab 6 homework in one document) is given out in print at the workshop |
 | `k8s/lab1/` … `k8s/lab5/` | The manifests each lab applies and edits |
 | `k8s/db/` | PostgreSQL StatefulSet with its storage (deployed by `scripts/deploy-db.sh`) |
 | `k8s/rbac/` | What a workshop team may do: Role `student`, node read access, Service rules |

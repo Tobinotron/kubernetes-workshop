@@ -13,9 +13,8 @@ the labs for them.
 
 | Path | What it is |
 |---|---|
-| `labs/kubernetes-students.pdf` | The student handout, one document: Setup (at home: Cloud Shell, clone the repo), Lab 0 (at the start: update the repo, access file), Labs 1–5, the graded incident challenge (one unseen fault per learner) and the Lab 6 homework (a GitHub Actions pipeline in the learner's fork). **The source of truth for what the learner does.** |
+| The student handout (in print, not in this repo) | One document, given to learners at the workshop: Setup (at home: Cloud Shell, clone the repo), Lab 0 (at the start: update the repo, access file), Labs 1–5, the graded incident challenge (one unseen fault per learner) and the Lab 6 homework (a GitHub Actions pipeline in the learner's fork). **The source of truth for what the learner does.** You can't read it: ask the learner to quote the step they're on |
 | `labs/kubernetes-setup.pdf` | The Setup on its own, emailed to learners before the workshop |
-| `labs/kubernetes-students.docx`, `.md` | Its Word source and a Markdown export. In the export, the lines of a command box are run together into one line: take commands from the PDF |
 | `app/tests/` | Unit tests for the app (`python -m pytest app`), no database needed |
 | `k8s/labN/` | Manifests each lab applies; learners edit some of them on purpose |
 | `k8s/db/`, `k8s/rbac/`, `k8s/lab5/demo/` | Database, team permissions, the Lab 5 demonstration |
@@ -83,7 +82,7 @@ Check which one applies before you suggest a command: `kubectl config current-co
 
 ## Instructor material
 
-The instructor has a private `instructor/` folder in their copy (presenter guides, notes, plans). It
-is git-ignored and not part of this repo. **If an `instructor/` folder exists, you are in the
-instructor's copy:** the tutoring rules above don't apply unless the instructor asks for them, and
+The instructor has a private `instructor/` folder in their copy (presenter guides, notes, plans,
+the handout's files). It is git-ignored and not part of this repo. **If an `instructor/` folder
+exists, you are in the instructor's copy:** the tutoring rules above don't apply unless the instructor asks for them, and
 `instructor/` is their working material. Otherwise, never look for or quote instructor material.

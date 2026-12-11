@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 # Checks the repo layout: the public part (what students clone) contains no instructor
-# material, every relative Markdown link resolves, and the handouts work for both ways
-# of learning (workshop access file / your own kind cluster). Needs no cluster.
+# material and no student handout (it is given out in print), every relative Markdown link
+# resolves, and the handout in the instructor's copy has no spoilers. Needs no cluster.
 #   bash tests/check-repo-layout.sh
 set -u
 . "$(dirname "$0")/lib.sh"
 cd "$REPO"
 
-# The student handout: one document, edited in Word. The PDF is what students get; the
-# Markdown export has the same text (command boxes run together), so text checks use it.
-DOC=labs/kubernetes-students
+# The student handout: one document, edited in Word, printed for the workshop. It lives in
+# the instructor's private copy, so its checks run only there. The Markdown export has the
+# same text as the PDF (command boxes run together), so text checks use it.
+DOC=instructor/handout/kubernetes-students
+HAVE_DOC=no; [ -s "$DOC.md" ] && HAVE_DOC=yes
 FAULT_NAMES='Pod remains Pending|has no backends|never becomes ready|connections time out|incident challenge repair|incident challenge "'
 
 # Relative link targets of a Markdown file, one per line (anchors and URLs dropped).
@@ -74,20 +76,18 @@ fi
 section "files students and agents need"
 expect_yes    "AGENTS.md"                  test -s AGENTS.md
 expect_yes    "CLAUDE.md imports it"       grep -qx '@AGENTS.md' CLAUDE.md
-expect_yes    "student handout (PDF)"      test -s "$DOC.pdf"
-expect_yes    "Word source"                test -s "$DOC.docx"
-expect_yes    "Markdown export"            test -s "$DOC.md"
-expect_yes    "handout has every part"     handout_has_all_parts
-expect_yes    "README links the PDF"       grep -q "](labs/kubernetes-students.pdf)" README.md
 expect_yes    "setup PDF exists"           test -s labs/kubernetes-setup.pdf
 expect_yes    "README links setup PDF"     grep -q "](labs/kubernetes-setup.pdf)" README.md
-expect_yes    "AGENTS names the PDF"       grep -q 'kubernetes-students.pdf' AGENTS.md
+expect_no     "handout not in labs/"       compgen -G 'labs/kubernetes-students.*'
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  expect_no   "handout not tracked"        sh -c 'git ls-files | grep -q "kubernetes-students"'
+fi
+expect_no     "no links to the handout"    grep -q 'kubernetes-students' README.md AGENTS.md
+expect_yes    "README: handout in print"   grep -q 'in print' README.md
+expect_yes    "AGENTS: handout in print"   grep -q 'in print, not in this repo' AGENTS.md
 expect_no     "no old handout links"       grep -qE 'labs/(lab[0-6]-|cheat-sheet|incident-challenge)' README.md AGENTS.md
 expect_no     "no workflows in public"     test -e .github/workflows
 expect_yes    "AGENTS: Lab 6 rule"         grep -q '\*\*Lab 6\*\* (the homework' AGENTS.md
-expect_yes    "Lab 6: Python versions"     grep -q 'Python 3.10 to 3.13' "$DOC.md"
-expect_yes    "Lab 6: NS set in workflow"  grep -q 'NS: team-01' "$DOC.md"
-expect_no     "Lab 6: no Lab 2 spoiler"    grep -q 'Compare Lab 2' "$DOC.md"
 
 section "links"
 expect_yes    "public links resolve"       broken_links "${PUBLIC_MD[@]}"
@@ -99,8 +99,27 @@ if [ -d instructor ]; then
   expect_yes  "instructor links resolve"   broken_links "${INSTR_MD[@]}"
 fi
 
-section "handout placeholders"
-expect_no     "no repo-path placeholder"   grep -q '<path-to-the-workshop-repo>' "$DOC.md"
+if [ "$HAVE_DOC" = yes ]; then
+  section "the handout (instructor's copy)"
+  expect_yes  "student handout (PDF)"      test -s "$DOC.pdf"
+  expect_yes  "Word source"                test -s "$DOC.docx"
+  expect_yes  "handout has every part"     handout_has_all_parts
+  expect_yes  "Lab 6: Python versions"     grep -q 'Python 3.10 to 3.13' "$DOC.md"
+  expect_yes  "Lab 6: NS set in workflow"  grep -q 'NS: team-01' "$DOC.md"
+  expect_no   "Lab 6: no Lab 2 spoiler"    grep -q 'Compare Lab 2' "$DOC.md"
+  expect_no   "no repo-path placeholder"   grep -q '<path-to-the-workshop-repo>' "$DOC.md"
+  expect_no   "Lab 3: predict first"       grep -qE 'RemoteDisconnected|EXIT 137|NODE <none>' "$DOC.md"
+  expect_no   "handout: no fault names"    grep -qiE "$FAULT_NAMES" "$DOC.md"
+  if command -v pdftotext >/dev/null; then
+    expect_no "PDF: no fault names"        pdf_grep "$FAULT_NAMES"
+  fi
+  if [ -f instructor/incident/spoiler-patterns.txt ]; then
+    expect_no "handout: no fault details"  grep -qi -f instructor/incident/spoiler-patterns.txt "$DOC.md"
+    if command -v pdftotext >/dev/null; then
+      expect_no "PDF: no fault details"    sh -c 'pdftotext -layout "$1" - | grep -qi -f "$2"' _ "$DOC.pdf" instructor/incident/spoiler-patterns.txt
+    fi
+  fi
+fi
 
 # Public files (not instructor/, not this check itself) matching a pattern.
 public_grep() {
@@ -117,21 +136,13 @@ risky_blocks() {
 
 section "no spoilers or weaknesses in public files"
 expect_no     "no incident fault names"    public_grep -i "$FAULT_NAMES"
-# The PDF is binary, so grep above skips it: check its text separately.
-if command -v pdftotext >/dev/null; then
-  expect_no   "PDF: no fault names"        pdf_grep "$FAULT_NAMES"
-fi
 # The exact fault details live only in the instructor's private copy; check them when it's there.
 if [ -f instructor/incident/spoiler-patterns.txt ]; then
   expect_no   "no fault details (private)" public_grep -i -f instructor/incident/spoiler-patterns.txt
-  if command -v pdftotext >/dev/null; then
-    expect_no "PDF: no fault details"      sh -c 'pdftotext -layout "$1" - | grep -qi -f "$2"' _ "$DOC.pdf" instructor/incident/spoiler-patterns.txt
-  fi
 fi
 expect_no     "no token-persistence hint"  public_grep -i 'valid token'
 expect_no     "v3 not called faulty"       grep -rqi 'faulty' k8s/
 expect_no     "demo files don't answer"    grep -qiE "real isolation|anyway" k8s/lab5/demo/deployer.yaml k8s/lab5/demo/secret-reader-deployment.yaml
-expect_no     "Lab 3: predict first"       grep -qE 'RemoteDisconnected|EXIT 137|NODE <none>' "$DOC.md"
 expect_no     "README: risky cmds alone"   risky_blocks
 expect_yes    "AGENTS: instructor's copy"  grep -q "instructor's copy" AGENTS.md
 expect_yes    "AGENTS: tests aren't hints" grep -q 'Don.t quote `tests/`' AGENTS.md
