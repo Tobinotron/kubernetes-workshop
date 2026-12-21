@@ -112,7 +112,7 @@ def db():
 
 
 class FeedbackIn(BaseModel):
-    text: str = Field(min_length=1, max_length=50)
+    text: str = Field(min_length=1, max_length=500)
 
 
 # --- API ------------------------------------------------------------------
