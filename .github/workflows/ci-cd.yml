@@ -1,0 +1,200 @@
+name: ci-cd
+
+# Campus Feedback: test -> build/push -> deploy to kind -> smoke test -> trace.
+# Each job gates the next one with `needs:`. A red test means nothing is built, pushed or deployed.
+
+on:
+  push:
+  workflow_dispatch:
+
+# Least privilege by default; jobs that need more ask for it explicitly.
+permissions:
+  contents: read
+
+# A newer push to the same ref makes the older run pointless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NS: team-01
+
+jobs:
+  # ---------------------------------------------------------------- test
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"   # same as app/Dockerfile
+          cache: pip
+          cache-dependency-path: app/requirements-dev.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r app/requirements-dev.txt
+
+      - name: Unit tests
+        run: python -m pytest app
+
+  # --------------------------------------------------------------- build
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.meta.outputs.image }}
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Image name (registry names must be lowercase)
+        id: meta
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/campus-feedback" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: ./app
+          push: true
+          tags: ${{ steps.meta.outputs.image }}:${{ github.sha }}
+          build-args: |
+            APP_VERSION=${{ github.sha }}
+          # Links the package to this repo, so the run's token may pull it later.
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          # Keep the result a single manifest: its digest is then exactly what the
+          # Pod reports as imageID (an attestation index would change the digest).
+          provenance: false
+          sbom: false
+
+  # -------------------------------------------------------------- deploy
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: read
+    env:
+      IMAGE: ${{ needs.build.outputs.image }}
+      DIGEST: ${{ needs.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create kind cluster
+        uses: helm/kind-action@v1
+
+      - name: Namespace and database
+        run: |
+          kubectl create namespace "$NS"
+          ./scripts/deploy-db.sh "$NS"
+
+      - name: Image pull secret (the package is private)
+        env:
+          REGISTRY_USER: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          kubectl -n "$NS" create secret docker-registry ghcr \
+            --docker-server=ghcr.io \
+            --docker-username="$REGISTRY_USER" \
+            --docker-password="$REGISTRY_TOKEN"
+          # Every Pod in the namespace now pulls with it; the manifest stays untouched.
+          kubectl -n "$NS" patch serviceaccount default \
+            -p '{"imagePullSecrets":[{"name":"ghcr"}]}'
+
+      - name: Deploy the API by digest
+        run: |
+          REF="${IMAGE}@${DIGEST}"
+          echo "Deploying $REF"
+          # Replace the workshop image with ours; fail if the line was not found.
+          sed -E "s|image: .*campus-feedback[:@][^[:space:]]+|image: ${REF}|" \
+            k8s/lab4/api.yaml > /tmp/api.yaml
+          grep -q "image: ${REF}" /tmp/api.yaml
+          kubectl -n "$NS" apply -f k8s/lab4/configmap.yaml -f /tmp/api.yaml
+
+      - name: Wait for the rollout (fails the job if it does not finish)
+        run: kubectl -n "$NS" rollout status deployment/api --timeout=180s
+
+      - name: Smoke test through the Service
+        run: |
+          set -euo pipefail
+          MARK="smoke ${GITHUB_SHA::7} run ${GITHUB_RUN_ID}"
+
+          INFO=$(kubectl -n "$NS" exec deploy/api -- python cli.py info)
+          echo "$INFO"
+          VERSION=$(jq -r '.version' <<<"$INFO")
+          if [ "$VERSION" != "$GITHUB_SHA" ]; then
+            echo "::error::API reports version '$VERSION', expected commit $GITHUB_SHA"
+            exit 1
+          fi
+
+          # cli.py exits 0 even when the HTTP call fails, so check the printed status.
+          ADD=$(kubectl -n "$NS" exec deploy/api -- python cli.py add "$MARK")
+          echo "$ADD"
+          if [[ "$ADD" != 201\ * ]]; then
+            echo "::error::adding the record failed: $ADD"
+            exit 1
+          fi
+          LIST=$(kubectl -n "$NS" exec deploy/api -- python cli.py list)
+          echo "$LIST"
+          if ! grep -qF "$MARK" <<<"$LIST"; then
+            echo "::error::record '$MARK' was not read back"
+            exit 1
+          fi
+
+          {
+            echo "SMOKE_VERSION=$VERSION"
+            echo "SMOKE_RECORD=$MARK"
+          } >> "$GITHUB_ENV"
+
+      - name: Trace commit -> digest -> running Pod
+        run: |
+          set -euo pipefail
+          IDS=$(kubectl -n "$NS" get pods -l app=api \
+            -o jsonpath='{range .items[*]}{.status.containerStatuses[0].imageID}{"\n"}{end}')
+          echo "$IDS"
+
+          # Every running Pod must run exactly the digest the build produced.
+          while read -r id; do
+            case "$id" in
+              *"@${DIGEST}") ;;
+              *) echo "::error::Pod runs '$id', build produced ${DIGEST}"; exit 1 ;;
+            esac
+          done <<<"$IDS"
+
+          {
+            echo "## Release trace"
+            echo
+            echo "| What | Value |"
+            echo "|---|---|"
+            echo "| Commit | \`${GITHUB_SHA}\` |"
+            echo "| Image tag | \`${IMAGE}:${GITHUB_SHA}\` |"
+            echo "| Image digest (build) | \`${DIGEST}\` |"
+            echo "| imageID (running Pod) | \`$(head -n1 <<<"$IDS")\` |"
+            echo "| Smoke test: version | \`${SMOKE_VERSION}\` |"
+            echo "| Smoke test: record read back | \`${SMOKE_RECORD}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          kubectl -n "$NS" get all -o wide || true
+          kubectl -n "$NS" get events --sort-by=.lastTimestamp || true
+          kubectl -n "$NS" describe pods -l app=api || true
+          kubectl -n "$NS" logs -l app=api --tail=100 --all-containers || true
